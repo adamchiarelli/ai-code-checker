@@ -218,16 +218,52 @@ safe-code case so it doesn't create false positives.
 
 ## Quick start for the team (Docker)
 
-You need Docker Desktop (or Docker Engine + Compose). The image is published to GitHub Container Registry by CI, but
-this repo is private, so log in once with a GitHub personal access token that has `read:packages`:
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Mac, Windows, Linux) running, and access to
+the `radaisystems/ai-code-checker` repo. CI publishes a ready-built image (Intel/AMD and Apple Silicon) to GitHub
+Container Registry (`ghcr.io`).
+
+### 1. Log in to the registry (once per machine)
+
+The image is private, so Docker needs a GitHub token that is allowed to read packages.
+
+1. On GitHub go to **Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token
+   (classic)**, tick only **`read:packages`**, set an expiry, and copy the token. If the org uses SAML single sign-on,
+   click **Configure SSO** next to the token and authorize `radaisystems`.
+2. Log in (replace the placeholders; the token is read from stdin so it does not end up in your shell history):
+
+   ```bash
+   echo "<your-token>" | docker login ghcr.io -u <your-github-username> --password-stdin
+   ```
+
+   You should see `Login Succeeded`. Docker stores the token in your OS keychain.
+
+   Windows PowerShell: `"<your-token>" | docker login ghcr.io -u <your-github-username> --password-stdin`
+
+### 2. Start it
 
 ```bash
-echo <TOKEN> | docker login ghcr.io -u <your-github-username> --password-stdin
-curl -fsSLO https://raw.githubusercontent.com/radaisystems/ai-code-checker/main/compose.hub.yaml   # needs repo access; or clone the repo
-docker compose -f compose.hub.yaml up -d      # then open http://localhost:8765
+git clone https://github.com/radaisystems/ai-code-checker.git      # or download compose.hub.yaml from the repo page
+cd ai-code-checker
+docker compose -f compose.hub.yaml up -d
 ```
 
-Or build it yourself: `git clone` the repo and run `docker compose up --build`.
+Open **http://localhost:8765**. A token is generated on every start and filled into the page for you.
+
+Update to the newest version at any time with `docker compose -f compose.hub.yaml pull && docker compose -f compose.hub.yaml up -d`.
+Stop it with `docker compose -f compose.hub.yaml down`.
+
+### Troubleshooting
+
+| You see | Fix |
+|---|---|
+| `unauthorized` / `denied` when pulling | Log in again (step 1). Check the token has `read:packages`, has not expired, and is SSO-authorized. Confirm you can open the repo on GitHub. |
+| `manifest unknown` or `not found` | CI has not published yet. Check the repo's **Actions** tab for a green `test-and-publish` run. |
+| `unknown command: docker compose` | You have an old or CLI-only Docker. Install Docker Desktop, or `brew install docker-compose` and use `docker-compose`. |
+| `Cannot connect to the Docker daemon` | Docker Desktop is not running. Start it and wait for the whale icon. |
+| `port is already allocated` | Something else uses 8765. Edit the left side of `127.0.0.1:8765:8765` in the compose file. |
+
+No registry login? Build it yourself instead: `git clone` the repo and run `docker compose up --build` (slower, first build
+downloads the scanner tools).
 
 ## Run in Docker (Docker Desktop on Mac/Windows, or Linux)
 
