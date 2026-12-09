@@ -1,5 +1,4 @@
 # For teammates: run the ready-built image (no build step).
-#   docker login ghcr.io          # username: your GitHub user, password: a token with read:packages
 #   docker compose -f compose.hub.yaml up -d      (or docker-compose ...)
 # Then open http://localhost:8765
 services:

@@ -218,52 +218,49 @@ safe-code case so it doesn't create false positives.
 
 ## Quick start for the team (Docker)
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Mac, Windows, Linux) running, and access to
-the `radaisystems/ai-code-checker` repo. CI publishes a ready-built image (Intel/AMD and Apple Silicon) to GitHub
-Container Registry (`ghcr.io`).
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Mac, Windows, Linux) running. No GitHub
+account, login or token is needed: the image is public on GitHub Container Registry (`ghcr.io`) and is built for both
+Intel/AMD and Apple Silicon by CI.
 
-### 1. Log in to the registry (once per machine)
+Open a terminal (Terminal on Mac, PowerShell on Windows, or the terminal built into Docker Desktop) and run **one** of these.
 
-The image is private, so Docker needs a GitHub token that is allowed to read packages.
-
-1. On GitHub go to **Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token
-   (classic)**, tick only **`read:packages`** (not `read:project`, which sits nearby and looks similar), set an expiry, check the scope list on the next page, and copy the token. If the org uses SAML single sign-on,
-   click **Configure SSO** next to the token and authorize `radaisystems`.
-2. Log in (replace the placeholders; the token is read from stdin so it does not end up in your shell history):
-
-   ```bash
-   echo "<your-token>" | docker login ghcr.io -u <your-github-username> --password-stdin
-   ```
-
-   You should see `Login Succeeded`. Docker stores the token in your OS keychain.
-
-   Windows PowerShell: `"<your-token>" | docker login ghcr.io -u <your-github-username> --password-stdin`
-
-### 2. Start it
+**Option A: Compose (recommended, easy to update)**
 
 ```bash
-git clone https://github.com/radaisystems/ai-code-checker.git      # or download compose.hub.yaml from the repo page
-cd ai-code-checker
+curl -fsSLO https://raw.githubusercontent.com/radaisystems/ai-code-checker/main/compose.hub.yaml
 docker compose -f compose.hub.yaml up -d
 ```
 
-Open **http://localhost:8765**. A token is generated on every start and filled into the page for you.
+On Windows PowerShell use `curl.exe -fsSLO ...` (plain `curl` is an alias for something else), or just save the file
+from the repo page.
 
-Update to the newest version at any time with `docker compose -f compose.hub.yaml pull && docker compose -f compose.hub.yaml up -d`.
-Stop it with `docker compose -f compose.hub.yaml down`.
+**Option B: a single command, no file needed**
+
+```bash
+docker run -d --name codecheck --restart unless-stopped -p 127.0.0.1:8765:8765 \
+  --add-host host.docker.internal:host-gateway -e CODECHECK_AUTOFILL_TOKEN=1 \
+  ghcr.io/radaisystems/ai-code-checker:latest
+```
+
+Then open **http://localhost:8765**. A token is generated on every start and filled into the page for you. In Docker
+Desktop you can also open the **Containers** tab and click the `8765` port link next to `codecheck`; the same tab starts,
+stops and shows logs.
+
+Update to the newest version: `docker compose -f compose.hub.yaml pull && docker compose -f compose.hub.yaml up -d`
+(Option B: `docker pull ghcr.io/radaisystems/ai-code-checker:latest`, then `docker rm -f codecheck` and run it again).
+Stop it with `docker compose -f compose.hub.yaml down` (Option B: `docker rm -f codecheck`).
 
 ### Troubleshooting
 
 | You see | Fix |
 |---|---|
-| `unauthorized` / `denied` when pulling | Log in again (step 1). "Login Succeeded" does not prove the token can pull. Check the token has `read:packages` (not `read:project`), has not expired, and is SSO-authorized. Confirm you can open the repo on GitHub. |
+| `unauthorized` or `denied` when pulling | The package may have been made private again. Ask the repo owner to check the package visibility. |
 | `manifest unknown` or `not found` | CI has not published yet. Check the repo's **Actions** tab for a green `test-and-publish` run. |
 | `unknown command: docker compose` | You have an old or CLI-only Docker. Install Docker Desktop, or `brew install docker-compose` and use `docker-compose`. |
 | `Cannot connect to the Docker daemon` | Docker Desktop is not running. Start it and wait for the whale icon. |
-| `port is already allocated` | Something else uses 8765. Edit the left side of `127.0.0.1:8765:8765` in the compose file. |
+| `port is already allocated` | Something else uses 8765. Change the first `8765` in the port mapping (e.g. `8766:8765`) and open that port instead. |
 
-No registry login? Build it yourself instead: `git clone` the repo and run `docker compose up --build` (slower, first build
-downloads the scanner tools).
+Prefer to build it yourself? `git clone` the repo and run `docker compose up --build` (slower: the first build downloads the scanner tools).
 
 ## Run in Docker (Docker Desktop on Mac/Windows, or Linux)
 
