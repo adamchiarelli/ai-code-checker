@@ -3,7 +3,7 @@
 # Then open http://localhost:8765
 services:
   codecheck:
-    image: ghcr.io/radaisystems/ai-code-checker:latest
+    image: ghcr.io/adamchiarelli/ai-code-checker:latest
     pull_policy: always
     ports:
       - "127.0.0.1:8765:8765"

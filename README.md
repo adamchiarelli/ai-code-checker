@@ -227,7 +227,7 @@ Open a terminal (Terminal on Mac, PowerShell on Windows, or the terminal built i
 **Option A: Compose (recommended, easy to update)**
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/radaisystems/ai-code-checker/main/compose.hub.yaml
+curl -fsSLO https://raw.githubusercontent.com/adamchiarelli/ai-code-checker/main/compose.hub.yaml
 docker compose -f compose.hub.yaml up -d
 ```
 
@@ -239,7 +239,7 @@ from the repo page.
 ```bash
 docker run -d --name codecheck --restart unless-stopped -p 127.0.0.1:8765:8765 \
   --add-host host.docker.internal:host-gateway -e CODECHECK_AUTOFILL_TOKEN=1 \
-  ghcr.io/radaisystems/ai-code-checker:latest
+  ghcr.io/adamchiarelli/ai-code-checker:latest
 ```
 
 Then open **http://localhost:8765**. A token is generated on every start and filled into the page for you. In Docker
@@ -247,7 +247,7 @@ Desktop you can also open the **Containers** tab and click the `8765` port link 
 stops and shows logs.
 
 Update to the newest version: `docker compose -f compose.hub.yaml pull && docker compose -f compose.hub.yaml up -d`
-(Option B: `docker pull ghcr.io/radaisystems/ai-code-checker:latest`, then `docker rm -f codecheck` and run it again).
+(Option B: `docker pull ghcr.io/adamchiarelli/ai-code-checker:latest`, then `docker rm -f codecheck` and run it again).
 Stop it with `docker compose -f compose.hub.yaml down` (Option B: `docker rm -f codecheck`).
 
 ### Troubleshooting
