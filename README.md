@@ -227,7 +227,7 @@ Container Registry (`ghcr.io`).
 The image is private, so Docker needs a GitHub token that is allowed to read packages.
 
 1. On GitHub go to **Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token
-   (classic)**, tick only **`read:packages`**, set an expiry, and copy the token. If the org uses SAML single sign-on,
+   (classic)**, tick only **`read:packages`** (not `read:project`, which sits nearby and looks similar), set an expiry, check the scope list on the next page, and copy the token. If the org uses SAML single sign-on,
    click **Configure SSO** next to the token and authorize `radaisystems`.
 2. Log in (replace the placeholders; the token is read from stdin so it does not end up in your shell history):
 
@@ -256,7 +256,7 @@ Stop it with `docker compose -f compose.hub.yaml down`.
 
 | You see | Fix |
 |---|---|
-| `unauthorized` / `denied` when pulling | Log in again (step 1). Check the token has `read:packages`, has not expired, and is SSO-authorized. Confirm you can open the repo on GitHub. |
+| `unauthorized` / `denied` when pulling | Log in again (step 1). "Login Succeeded" does not prove the token can pull. Check the token has `read:packages` (not `read:project`), has not expired, and is SSO-authorized. Confirm you can open the repo on GitHub. |
 | `manifest unknown` or `not found` | CI has not published yet. Check the repo's **Actions** tab for a green `test-and-publish` run. |
 | `unknown command: docker compose` | You have an old or CLI-only Docker. Install Docker Desktop, or `brew install docker-compose` and use `docker-compose`. |
 | `Cannot connect to the Docker daemon` | Docker Desktop is not running. Start it and wait for the whale icon. |
