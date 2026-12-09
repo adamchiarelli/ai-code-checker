@@ -1,0 +1,28 @@
+services:
+  codecheck:
+    build: .
+    image: codecheck:latest
+    ports:
+      # Loopback only: reachable from this machine, not from your network. Change deliberately if you need more.
+      - "127.0.0.1:8765:8765"
+    environment:
+      # Set in a .env file next to this one (see .env.example). If empty, a token is generated and printed in the logs.
+      CODECHECK_TOKEN: "${CODECHECK_TOKEN:-}"
+      # The page picks the token up by itself (it is reachable only from this machine, on localhost). Set this to 0
+      # if you publish the port beyond loopback, so people have to enter the token by hand.
+      CODECHECK_AUTOFILL_TOKEN: "${CODECHECK_AUTOFILL_TOKEN:-1}"
+    extra_hosts:
+      # Makes host.docker.internal work on Linux too (Docker Desktop on Mac/Windows already provides it).
+      - "host.docker.internal:host-gateway"
+    # Optional: scan project folders on this machine by mounting them read-only and enabling --allow-path.
+    # volumes:
+    #   - ./my-project:/scan/my-project:ro
+    # command: ["--allow-path"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

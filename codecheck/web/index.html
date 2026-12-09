@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>codecheck</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>codecheck</h1>
+      <p class="sub">Security and best-practice scanner for AI-generated code. Python, JS/TS, HTML, shell scripts, Dockerfiles, project config, and live websites.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-label="Input">
+      <div class="tabs" role="tablist" aria-label="Input method">
+        <button role="tab" id="tab-paste" aria-controls="pane-paste" aria-selected="true">Paste code</button>
+        <button role="tab" id="tab-upload" aria-controls="pane-upload" aria-selected="false" tabindex="-1">Upload files</button>
+        <button role="tab" id="tab-site" aria-controls="pane-site" aria-selected="false" tabindex="-1">Website</button>
+        <button role="tab" id="tab-path" aria-controls="pane-path" aria-selected="false" tabindex="-1" hidden>Local path</button>
+      </div>
+
+      <div id="pane-paste" role="tabpanel" aria-labelledby="tab-paste">
+        <label class="field">
+          <span>File name <small>(the extension picks the rules: .py, .sh, .js, .html, Dockerfile)</small></span>
+          <input id="paste-name" type="text" value="snippet.py" list="name-suggestions" autocomplete="off" spellcheck="false">
+          <datalist id="name-suggestions">
+            <option value="snippet.py"></option><option value="script.sh"></option><option value="app.js"></option>
+            <option value="index.html"></option><option value="Dockerfile"></option><option value="package.json"></option>
+          </datalist>
+        </label>
+        <label class="field">
+          <span>Code</span>
+          <textarea id="paste-code" rows="12" spellcheck="false" placeholder="Paste code here. Ctrl/Cmd+Enter to scan."></textarea>
+        </label>
+      </div>
+
+      <div id="pane-upload" role="tabpanel" aria-labelledby="tab-upload" hidden>
+        <div id="drop" class="drop" tabindex="0">
+          <p><strong>Drop files or a project folder here</strong></p>
+          <p class="muted">node_modules, .git, build output and binaries are skipped automatically. Files are scanned on this machine and not stored.</p>
+          <div class="row">
+            <button type="button" class="btn secondary" id="pick-files">Choose files</button>
+            <button type="button" class="btn secondary" id="pick-folder">Choose folder</button>
+            <button type="button" class="btn ghost" id="clear-files" hidden>Clear</button>
+          </div>
+          <input id="file-input" type="file" multiple hidden>
+          <input id="folder-input" type="file" webkitdirectory multiple hidden>
+        </div>
+        <p id="upload-summary" class="muted" aria-live="polite"></p>
+      </div>
+
+      <div id="pane-site" role="tabpanel" aria-labelledby="tab-site" hidden>
+        <label class="field">
+          <span>Website address</span>
+          <input id="site-url" type="text" placeholder="https://your-app.example.com" autocomplete="off" spellcheck="false" inputmode="url">
+        </label>
+        <p class="muted">Loads the page like a browser (plus its own scripts) and checks HTTPS and certificate, security headers, cookies,
+          mixed content, and secrets or database keys left in the page code. Nothing is attacked or crawled.</p>
+        <p id="private-note" class="muted" hidden>Local and private addresses (like localhost) are blocked on this server. Start it with <code>--allow-private</code> to scan a dev server.</p>
+        <label class="check">
+          <input id="site-probe" type="checkbox">
+          <span>Also check for exposed files (<code>/.env</code>, <code>/.git</code>, <code>phpinfo</code>).
+            Only for sites I own or have permission to test.</span>
+        </label>
+      </div>
+
+      <div id="pane-path" role="tabpanel" aria-labelledby="tab-path" hidden>
+        <label class="field">
+          <span>Directory or file on the machine running codecheck</span>
+          <input id="path-input" type="text" placeholder="/Users/you/projects/my-app" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+
+      <label class="field token" id="token-row" hidden>
+        <span>API token <small>(this server requires one)</small></span>
+        <input id="token" type="password" autocomplete="off">
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="scan">Scan</button>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="results" aria-label="Results" hidden>
+      <div class="results-head">
+        <h2>Results</h2>
+        <p id="meta" class="muted"></p>
+      </div>
+      <div id="tiles" class="tiles"></div>
+      <div class="filters">
+        <label class="inline">Category
+          <select id="f-cat">
+            <option value="all">All</option>
+            <option value="security">Security</option>
+            <option value="best-practice">Best practice</option>
+            <option value="completeness">Completeness</option>
+          </select>
+        </label>
+        <input id="f-q" type="search" placeholder="Filter by file, rule or text" aria-label="Filter findings" autocomplete="off">
+        <span class="spacer"></span>
+        <button type="button" class="btn primary" id="copy-brief" title="A self-contained brief to paste into any Claude Code session opened in your project">Copy fix brief for Claude</button>
+        <button type="button" class="btn secondary" id="dl-brief">Download fix brief (.md)</button>
+        <button type="button" class="btn secondary" id="copy-md">Copy as Markdown</button>
+        <button type="button" class="btn secondary" id="dl-json">Download JSON</button>
+      </div>
+      <div id="tools" class="tools" hidden>
+        <h3>Next: red &amp; blue team tools for these results</h3>
+        <p class="muted">Suggested from the <a href="https://github.com/A-poc/RedTeam-Tools" target="_blank" rel="noopener noreferrer">RedTeam-Tools</a>
+          and <a href="https://github.com/A-poc/BlueTeam-Tools" target="_blank" rel="noopener noreferrer">BlueTeam-Tools</a> lists.
+          Tools marked <b>Run here</b> are passive and run on the codecheck server; the rest are links and commands to run yourself.</p>
+        <div id="tool-list"></div>
+        <label class="check">
+          <input id="tool-auth" type="checkbox">
+          <span>I own this target or have permission to test it (needed to run tools).</span>
+        </label>
+        <div class="actions"><button type="button" class="btn secondary" id="run-tools">Run selected tools</button>
+          <span id="tool-status" role="status" aria-live="polite" class="muted"></span></div>
+        <div id="tool-results"></div>
+      </div>
+      <div id="list"></div>
+      <p class="muted foot">A clean result is not proof the code is secure. These checks cover common mistakes, not every vulnerability.</p>
+    </section>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

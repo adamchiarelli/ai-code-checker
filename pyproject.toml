@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codecheck"
+version = "0.1.0"
+description = "Security and best-practice scanner for Python, JS/TS/HTML and project config, tuned for AI-generated code."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+codecheck = "codecheck.cli:main"
+
+[tool.setuptools]
+packages = ["codecheck"]
+
+[tool.setuptools.package-data]
+codecheck = ["web/*"]

@@ -1,0 +1,23 @@
+# For teammates: run the ready-built image (no build step).
+#   docker login ghcr.io          # username: your GitHub user, password: a token with read:packages
+#   docker compose -f compose.hub.yaml up -d      (or docker-compose ...)
+# Then open http://localhost:8765
+services:
+  codecheck:
+    image: ghcr.io/radaisystems/ai-code-checker:latest
+    pull_policy: always
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      CODECHECK_TOKEN: "${CODECHECK_TOKEN:-}"
+      CODECHECK_AUTOFILL_TOKEN: "${CODECHECK_AUTOFILL_TOKEN:-1}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
